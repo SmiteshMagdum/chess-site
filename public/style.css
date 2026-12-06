@@ -373,3 +373,5 @@ button:disabled:hover { background: #3d3a36; }
   .pname { font-size: 0.85rem; }
   .clock { min-width: 80px; font-size: 1.1rem; padding: 5px 10px; }
 }
+#board cg-board square.current-premove { background-color: rgba(235, 97, 80, 0.55); }
+#status { cursor: default; }

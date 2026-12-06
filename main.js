@@ -18,6 +18,7 @@ const clockTop = $('clockTop')
 const clockBottom = $('clockBottom')
 
 let game = new Chess()
+let premove = null // [from, to] while a premove is queued
 let playerColor = 'white' // 'white' | 'black'
 let engineReady = false
 let engineThinking = false // bot's turn is in progress (searching or waiting its "think" delay)
@@ -338,10 +339,25 @@ function legalDests() {
   return dests
 }
 
+// PREMOVE: premovable is now enabled, with events that track the queued move
 const cg = Chessground(boardEl, {
   orientation: 'white',
   movable: { free: false, color: 'white', events: { after: onUserMove } },
-  premovable: { enabled: false },
+  premovable: {
+    enabled: true,
+    showDests: true,
+    castle: true,
+    events: {
+      set: (from, to) => {
+        premove = [from, to]
+        refreshStatus()
+      },
+      unset: () => {
+        premove = null
+        refreshStatus()
+      },
+    },
+  },
 })
 
 function isPromotion(from, to) {
@@ -350,9 +366,11 @@ function isPromotion(from, to) {
   return to[1] === '8' || to[1] === '1'
 }
 
-function onUserMove(from, to) {
+// PREMOVE: third argument tells us if the move was a premove (auto-queen then)
+function onUserMove(from, to, meta) {
   if (isPromotion(from, to)) {
-    askPromotion((p) => finishUserMove(from, to, p))
+    if (meta && meta.premove) finishUserMove(from, to, 'q')
+    else askPromotion((p) => finishUserMove(from, to, p))
   } else {
     finishUserMove(from, to, undefined)
   }
@@ -395,17 +413,35 @@ function sync() {
     turnColor: game.turn() === 'w' ? 'white' : 'black',
     check: game.inCheck(),
     movable: {
-      color: canMove ? playerColor : undefined,
+      // PREMOVE: keep your colour active on the bot's turn so you can queue a premove
+      color: engineReady && !isOver() ? playerColor : undefined,
       dests: canMove ? legalDests() : new Map(),
     },
   })
 
-  if (isOver()) stopClock()
+  if (isOver()) {
+    stopClock()
+    cg.cancelPremove() // PREMOVE: drop any queued move when the game ends
+  }
   statusEl.textContent = statusText(myTurn)
   renderMoves()
   renderClocks()
   showEnd()
+
+  // PREMOVE: the bot just moved, so play the queued premove if it is still legal
+  if (canMove) cg.playPremove()
 }
+
+// PREMOVE: refresh only the status line (used by the premove set/unset events)
+function refreshStatus() {
+  const myTurn = game.turn() === (playerColor === 'white' ? 'w' : 'b')
+  statusEl.textContent = statusText(myTurn)
+}
+
+// PREMOVE: click the status text to cancel a queued premove (useful on phones)
+statusEl.addEventListener('click', () => {
+  if (premove) cg.cancelPremove()
+})
 
 function statusText(myTurn) {
   if (!engineReady) return 'Loading engine...'
@@ -421,8 +457,11 @@ function statusText(myTurn) {
   if (game.isThreefoldRepetition()) return 'Draw by repetition.'
   if (game.isInsufficientMaterial()) return 'Draw: insufficient material.'
   if (game.isDraw()) return 'Draw.'
-  if (engineThinking) return `${currentBot.name} (${currentBot.elo}) is thinking...`
-  return myTurn ? (game.inCheck() ? 'Your move (check!)' : 'Your move') : 'Waiting...'
+  // PREMOVE: show the queued move in the status line
+  const pm =
+    premove && !myTurn ? `  ·  Premove: ${premove[0]} → ${premove[1]} (click here to cancel)` : ''
+  if (engineThinking) return `${currentBot.name} (${currentBot.elo}) is thinking...${pm}`
+  return myTurn ? (game.inCheck() ? 'Your move (check!)' : 'Your move') : 'Waiting...' + pm
 }
 
 function renderMoves() {
@@ -574,6 +613,7 @@ function newGame() {
   }
   engine.postMessage('ucinewgame')
   engineThinking = false
+  cg.cancelPremove() // PREMOVE: clear any queued move from the old game
   game = new Chess()
   setupClock()
   hideEnd()
