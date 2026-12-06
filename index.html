@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Play Stockfish</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>Play Stockfish</h1>
+
+      <div class="layout">
+        <div class="board-wrap">
+          <div class="player-bar top">
+            <span class="avatar" id="avTop">🤖</span>
+            <span class="pname" id="nameTop"></span>
+            <span class="clock" id="clockTop" hidden>0:00</span>
+          </div>
+
+          <div class="board-stack">
+            <div id="board"></div>
+            <div id="kingFx" class="king-fx cg-wrap"></div>
+          </div>
+
+          <div class="player-bar bottom">
+            <span class="avatar" id="avBottom">🙂</span>
+            <span class="pname" id="nameBottom">You</span>
+            <span class="clock" id="clockBottom" hidden>0:00</span>
+          </div>
+
+          <p id="status">Loading engine...</p>
+          <div id="endBanner" class="end-banner"></div>
+        </div>
+
+        <aside class="panel">
+          <h2>Choose your opponent</h2>
+          <div id="bots" class="bots"></div>
+
+          <h2>Play as</h2>
+          <div class="side-toggle" id="sideToggle">
+            <button data-side="white" class="active"><span class="pc">♔</span> White</button>
+            <button data-side="black"><span class="pc">♚</span> Black</button>
+          </div>
+
+          <h2>Time control</h2>
+          <div id="timeControls" class="tc"></div>
+
+          <div class="buttons">
+            <button id="newGame">New game</button>
+            <button id="undo">Undo</button>
+          </div>
+
+          <h2>Moves</h2>
+          <ol id="moves"></ol>
+        </aside>
+      </div>
+    </main>
+
+    <div id="promo" class="promo hidden">
+      <div class="promo-box">
+        <p>Promote to:</p>
+        <button data-p="q">Queen</button>
+        <button data-p="r">Rook</button>
+        <button data-p="b">Bishop</button>
+        <button data-p="n">Knight</button>
+      </div>
+    </div>
+
+    <script type="module" src="/main.js"></script>
+  </body>
+</html>
