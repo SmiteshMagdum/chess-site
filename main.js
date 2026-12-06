@@ -34,10 +34,10 @@ function isOver() {
 
 // ---------------- Bots ----------------
 const BOT_META = [
-  ['👶', 'Baby Ben'], ['🧒', 'Kid Kai'], ['👦', 'Sam'], ['👧', 'Mia'],
-  ['🧑‍🎓', 'Leo'], ['👩‍🎓', 'Nina'], ['🧑‍🍳', 'Chef Raj'], ['👨‍🎨', 'Omar'],
-  ['👩‍🏫', 'Ana'], ['🧑‍💻', 'Ishan'], ['👨‍💼', 'Mr. Clark'], ['👩‍💼', 'Ms. Rivera'],
-  ['🕵️', 'Ray'], ['🧑‍🚀', 'Zed'], ['🥷', 'Ken'], ['🤴', 'Arjun'],
+  ['👶', ' smitesh'], ['🧒', 'hariom'], ['👦', 'Sam'], ['👧', 'Mia'],
+  ['🧑‍🎓', 'Leo'], ['👩‍🎓', 'Nina'], ['🧑‍🍳', 'Chef Raj'], ['👨‍🎨', 'vidit'],
+  ['👩‍🏫', 'arjun'], ['🧑‍💻', 'pragg'], ['👨‍💼', 'sagar shah'], ['👩‍💼', 'samay'],
+  ['🕵️', 'hikaru'], ['🧑‍🚀', 'gukesh'], ['🥷', 'magnus'], ['🤴', 'Rohit'],
 ]
 const BOTS = BOT_META.map(([icon, name], i) => ({ icon, name, elo: 300 + i * 100 }))
 let currentBot = BOTS[4] // default 700
